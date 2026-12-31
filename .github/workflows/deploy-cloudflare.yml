@@ -105,7 +105,12 @@ jobs:
               throw Error('同名索引的维度或距离算法不匹配，已停止，原数据未改动。');
           }
           const meta = vector('list-metadata-index', index).find(x => x.propertyName === 'workspace_id');
-          if (meta && meta.indexType !== 'string') throw Error('workspace_id 索引类型应为 string。');
+          //if (meta && meta.indexType !== 'string') throw Error('workspace_id 索引类型应为 string。');
+          if (meta && String(meta.indexType ?? '').toLowerCase() !== 'string') {
+            throw Error(
+              `workspace_id 索引类型应为 string，实际为 ${meta.indexType}`
+            );
+          }
           if (!meta) {
             if (existing && vector('info', index).vectorCount !== 0) {
               console.warn('::warning::已有向量但缺少 workspace_id 索引，保留原状态。请按 README 单独安排重建。');
